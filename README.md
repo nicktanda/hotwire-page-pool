@@ -67,6 +67,8 @@ Wrap scripts that should only start once the page is seen:
 <% end %>
 ```
 
+When your layout has `<%= csp_meta_tag %>`, only held scripts carrying the page's nonce run, so injected markup can't use the template to start a script. Give held scripts `nonce: true`.
+
 In JavaScript, check `pagePoolOn()`, `isOutOfSight()` and `loadingAhead()` before acting on `connect`, and wait with `onShownAgain(callback)`. A plain `fetch` made by a page loading ahead must add the `X-Page-Pool: ahead` header itself.
 
 ### Telling other pages something changed
