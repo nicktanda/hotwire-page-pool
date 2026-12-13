@@ -1326,3 +1326,28 @@ test("a browser without view transitions is left as it is", () => {
 
   assert.equal("startViewTransition" in app.document, false)
 })
+
+test("a page tells the app the site's settings before saying it loaded", () => {
+  const config = JSON.stringify({ scope: "/app/", sparePath: "/app/page_pool/spare" })
+  const app = page({ metas: { "session-owner": "owner-a", "page-pool-config": config } })
+  const order = []
+  app.window.PagePool.configure = (json) => order.push(["configure", json])
+  const pageLoaded = app.window.PagePool.pageLoaded
+  app.window.PagePool.pageLoaded = (...args) => { order.push(["pageLoaded"]); pageLoaded(...args) }
+
+  app.load()
+
+  assert.deepEqual(order, [["configure", config], ["pageLoaded"]])
+})
+
+test("a page goes by the reload time the site set", () => {
+  const app = page({ metas: { "session-owner": "owner-a", "page-pool-config": JSON.stringify({ reloadAfterMs: 5000 }) } })
+  app.later(4000)
+  app.shown()
+  assert.equal(app.reloaded(), 0)
+
+  app.later(2000)
+  app.shown()
+
+  assert.equal(app.reloaded(), 1)
+})

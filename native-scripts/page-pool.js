@@ -44,6 +44,22 @@
 
     // A page in the app's scope that Turbo loaded without a session-owner marker comes from a site without the
     // pool, as after a rollback, so the pool is turned off. The site's other pages never have the markers.
+    function siteConfig() {
+        var content = meta('page-pool-config');
+        if (!content) return null;
+        try {
+            return JSON.parse(content);
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function configured(key, fallback) {
+        var config = siteConfig();
+        if (!config || typeof config[key] !== 'number' || config[key] < 0) return fallback;
+        return config[key];
+    }
+
     function inAppScope() {
         var scope = typeof PagePool.scope === 'string' ? PagePool.scope : '';
         return scope !== '' && window.location.pathname.indexOf(scope) === 0;
@@ -58,6 +74,8 @@
             if (loaded === true && inAppScope()) PagePool.pageLoaded('', true, false);
             return;
         }
+        var config = meta('page-pool-config');
+        if (config !== null && PagePool.configure) PagePool.configure(config);
         PagePool.pageLoaded(owner, meta('page-pool') !== 'skip', meta('page-pool-enabled') === 'true');
         listPreloads();
     }
@@ -252,7 +270,7 @@
         if (!navigator.onLine || caughtUp) return false;
 
         // Checked before whether the user is busy, which has to walk the whole page.
-        var limit = refreshesInPlace() ? REFRESH_IN_PLACE_AFTER_MS : RELOAD_AFTER_MS;
+        var limit = refreshesInPlace() ? configured('refreshInPlaceAfterMs', REFRESH_IN_PLACE_AFTER_MS) : configured('reloadAfterMs', RELOAD_AFTER_MS);
         if (!outOfDate(limit) || userIsBusy()) return false;
         return refresh();
     }

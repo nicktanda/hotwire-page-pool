@@ -71,7 +71,7 @@ Unknown keys are ignored. A missing key takes the app's default.
 
 The app reads the settings from the first page that switches the pool on, before the pool does anything. The pool is off until a page says `page-pool-enabled`, so the settings are always in hand by the time they're needed.
 
-Only the app's own origin is trusted: the origin of the app's start URL. The app never injects the page scripts into, or takes calls from, any other origin, a frame, or plain http.
+Only the app's own origin is trusted: the origin of the app's start URL, scheme, host and port. The app never injects the page scripts into, or takes calls from, any other origin or a frame. An http start URL is only for development against a local server.
 
 ## 3. Markers a page sets about itself
 
@@ -117,7 +117,7 @@ Set by the page scripts:
 | `__pagePoolNavigationInitialized` | `true` once `page-pool-navigation.js` runs |
 | `__pagePoolCanGoBack()` | `true` if back has somewhere to go, `false` if the pool decides back and there's nothing behind, `null` if the page's own history decides |
 | `__pagePoolVisit(url, options)` | the pool's visit inside this page |
-| `__pagePoolVisitFailed(url, status)` | a visit failed |
+| `__pagePoolVisitFailed()` | the visit the page was making failed |
 | `__pagePoolInvalidated` | the page asked for a full reload (stands in for Hotwire's `turboNative.pageInvalidated`) |
 
 Called or set by the app:
@@ -136,7 +136,7 @@ Called or set by the app:
 
 The page scripts reach the app through `window.PagePool`, which each native package defines before the page's own scripts:
 
-`scope` (the app's scope from `page-pool-config`, once known), `navigate`, `back`, `canGoBack`, `pageLoaded(owner, keep, enabled)`, `preload(paths)`, `pageSettled`, `typing`, `dataChanged`, `lookChanged`, `visitFailed`, `reloadPage`, `abandonLoad`, `cancelLoad`, `refreshingInPlace`, `refreshEnded`, `pageInvalidated`.
+`scope` (the app's scope from `page-pool-config`, once known), `configure(json)` (hands the app the page's `page-pool-config`, before `pageLoaded`), `navigate`, `back`, `canGoBack`, `pageLoaded(owner, keep, enabled)`, `preload(paths)`, `pageSettled`, `typing`, `dataChanged`, `lookChanged`, `visitFailed`, `reloadPage`, `abandonLoad`, `cancelLoad`, `refreshingInPlace`, `refreshEnded`, `pageInvalidated`.
 
 - Android carries them over a `@JavascriptInterface`. Each call carries a token that differs per web view and that only the package's own script holds. A call without it is ignored.
 - iOS carries them over `webkit.messageHandlers.pagePool`. The app checks each message came from the top frame on the app's own origin over https, and not from a pop-up web view.
