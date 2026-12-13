@@ -1,0 +1,43 @@
+# frozen_string_literal: true
+
+HotwirePagePool.configure do |config|
+  # Whether the pool is on for this request. Use it for a feature flag or a gradual rollout.
+  config.enabled = ->(controller) { true }
+
+  # Whose session the page shows. The app lets go of pages from another owner, as after signing out.
+  config.session_owner = ->(controller) { "" }
+
+  # Pages the app may load ahead while quiet, such as your tabs. Each must be safe to load unseen.
+  config.preload_paths = ->(controller) { [] }
+
+  # Pages under this path belong to the app.
+  config.scope = "<%= scope %>"
+
+  # The controller the spare page inherits from, for its layout and authentication.
+  config.spare_parent_controller = "ApplicationController"
+
+  # Paths that sign a person in. The app lets every page go before following one.
+  config.sign_in_paths = []
+
+  # Query parameters that don't make two addresses different pages.
+  config.ignored_query_params = []
+
+  # How long a page may be away before it refreshes when shown: in place if it's marked for that, reloaded otherwise.
+  config.refresh_in_place_after = 15.seconds
+  config.reload_after = 30.seconds
+
+  # How long a hidden page keeps its live connection before closing it.
+  config.rest_live_updates_after = 30.seconds
+
+  # Leave the session alone for pages loaded out of sight, so their flash waits for the page on screen.
+  config.leave_session_untouched_out_of_sight = true
+
+  # Add Vary: X-Page-Pool so caches keep pages loaded ahead apart.
+  config.vary_header = true
+
+  # The oldest app contract the site switches the pool on for.
+  config.minimum_contract = HotwirePagePool::CONTRACT
+
+  # Remember the app's contract in the session, for requests that arrive without the app's user agent.
+  config.remember_contract_in_session = true
+end

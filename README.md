@@ -1,0 +1,96 @@
+# hotwire-page-pool
+
+Instant navigation for Hotwire Native apps.
+
+A Hotwire Native app normally shows every page in one web view, so each tap throws away the page you just left and loads the next one from scratch. The page pool keeps several pages alive, each in its own web view. On a tap it shows a page it already has, or visits the new one in a web view that's already running. It also loads the pages you're likely to want next while the app is quiet, and keeps the pages it holds up to date when they come back on screen. Anything it can't help with falls back to an ordinary Hotwire Native load.
+
+There are three packages, released together:
+
+| Package | For | Repository |
+|---|---|---|
+| `hotwire-page-pool` (gem and npm) | your Rails app | this one |
+| `hotwire-page-pool-android` | your Hotwire Native Android app | `hotwire-page-pool-android` |
+| `hotwire-page-pool-ios` | your Hotwire Native iOS app | `hotwire-page-pool-ios` |
+
+All settings live in one file in your Rails app. The native apps have nothing to configure: they read their settings from your pages.
+
+## Rails
+
+```ruby
+# Gemfile
+gem "hotwire-page-pool"
+```
+
+```sh
+bin/rails generate hotwire_page_pool:install --scope=/app
+```
+
+The generator:
+
+- writes `config/initializers/hotwire_page_pool.rb`, with every option in one place
+- includes `HotwirePagePool::Controller` in `ApplicationController`
+- adds `hotwire_page_pool` to your routes, which serves the spare page
+- adds `<%= page_pool_tags %>` to your layout's `<head>`
+
+Then start the page JavaScript, and register the `frame-morph` controller on your `<body>`:
+
+```js
+import { startPagePool, FrameMorphController } from "hotwire-page-pool"
+
+startPagePool()
+Stimulus.register("frame-morph", FrameMorphController)
+```
+
+### Marking pages
+
+| Helper | Use it on |
+|---|---|
+| `page_pool_skip_tag` | Forms and one-off steps that must start fresh. The app doesn't keep them once left. |
+| `page_pool_refresh_in_place_tag` | Pages without a form that are safe to update in place. They refresh with a Turbo morph instead of a reload. |
+| `page_pool_scope_tag(path)` | A page that owns the addresses under it, such as in-page tabs or filters. |
+
+Put them in the page's `<head>`, for example with `content_for :head`.
+
+### Pages loaded out of sight
+
+The app loads the spare page and pages ahead without anyone looking. These requests carry `X-Page-Pool: ahead`. For them, the gem leaves the session and any waiting notice alone, and adds `Vary: X-Page-Pool`. Your own code should skip anything that means "someone looked at this":
+
+```ruby
+before_action :mark_notifications_read, unless: :page_pool_out_of_sight?
+```
+
+Wrap scripts that should only start once the page is seen:
+
+```erb
+<%= page_pool_start_when_shown do %>
+  <script>startChatWidget()</script>
+<% end %>
+```
+
+In JavaScript, check `pagePoolOn()`, `isOutOfSight()` and `loadingAhead()` before acting on `connect`, and wait with `onShownAgain(callback)`. A plain `fetch` made by a page loading ahead must add the `X-Page-Pool: ahead` header itself.
+
+### Telling other pages something changed
+
+Kept pages refresh when they come back on screen if they've been away a while. To refresh them sooner after a change they show, call `pagePoolChanged()`. After a change to how every page looks, such as dark mode, call `pagePoolLookChanged()`, but only when the setting actually changed.
+
+## Android and iOS
+
+See the `hotwire-page-pool-android` and `hotwire-page-pool-ios` repositories. Each needs only Hotwire Native and one line of setup.
+
+## How the parts talk
+
+[PROTOCOL.md](PROTOCOL.md) is the contract between the site, the page scripts and the apps: the user agent token, headers, meta tags, events and page globals.
+
+## Development
+
+```sh
+bundle install
+bundle exec rake test        # the gem
+node --test native-scripts/test/   # the page scripts the apps inject
+```
+
+The page scripts in `native-scripts/` are the single source both native packages bundle. Each native package copies a released version and checks in CI that its copy matches.
+
+## Licence
+
+MIT

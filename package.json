@@ -1,0 +1,22 @@
+{
+  "name": "hotwire-page-pool",
+  "version": "0.1.0",
+  "description": "Page JavaScript for hotwire-page-pool: instant navigation in Hotwire Native apps.",
+  "license": "MIT",
+  "type": "module",
+  "main": "app/javascript/hotwire_page_pool/index.js",
+  "exports": {
+    ".": "./app/javascript/hotwire_page_pool/index.js",
+    "./native-scripts/page-pool.js": "./native-scripts/page-pool.js",
+    "./native-scripts/page-pool-navigation.js": "./native-scripts/page-pool-navigation.js"
+  },
+  "files": ["app/javascript/hotwire_page_pool", "native-scripts/*.js", "PROTOCOL.md", "LICENSE"],
+  "peerDependencies": {
+    "@hotwired/stimulus": ">=3.2",
+    "@hotwired/turbo": ">=8.0",
+    "@hotwired/turbo-rails": ">=8.0"
+  },
+  "scripts": {
+    "test": "node --test native-scripts/test/"
+  }
+}
