@@ -4,7 +4,7 @@
 
 import vm from "node:vm"
 
-export const LEAVE = "https://app.example.com/app/leave"
+export const INBOX = "https://app.example.com/app/inbox"
 export const MORPH = { "session-owner": "owner-a", "page-pool-refresh": "morph" }
 
 export const recorder = () => {
@@ -84,7 +84,7 @@ export function page({ script, scope = "/app/", metas = { "session-owner": "owne
     addEventListener: (type, listener) => (listeners[type] = listeners[type] || []).push(listener),
     history: { back: () => {} },
     navigator: { onLine: online, userAgent },
-    location: new URL(LEAVE),
+    location: new URL(INBOX),
     Date: { now: () => clock.now },
     setTimeout: (callback, ms) => {
       timers.push({ callback, at: clock.now + (ms || 0) })

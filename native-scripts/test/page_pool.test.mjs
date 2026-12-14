@@ -5,7 +5,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
-import { LEAVE, MORPH, control, page as pageRunning } from "./page_pool_page.mjs"
+import { INBOX, MORPH, control, page as pageRunning } from "./page_pool_page.mjs"
 
 const script = readFileSync(new URL("../page-pool.js", import.meta.url), "utf8")
 const page = (options = {}) => pageRunning({ script, ...options })
@@ -23,18 +23,18 @@ test("a page tells the app whether the site has the pool switched on", () => {
 })
 
 test("a page lists the pages the app may load while it is quiet", () => {
-  const app = page({ metas: { "session-owner": "owner-a", "page-pool-preload": "/app/overview /app/leave" } })
+  const app = page({ metas: { "session-owner": "owner-a", "page-pool-preload": "/app/overview /app/inbox" } })
 
-  assert.deepEqual(app.window.PagePool.preload.calls, [["/app/overview /app/leave"]])
+  assert.deepEqual(app.window.PagePool.preload.calls, [["/app/overview /app/inbox"]])
 })
 
 test("a page shown lists those pages again, as the app only takes the list from the page on screen", () => {
-  const app = page({ metas: { "session-owner": "owner-a", "page-pool-preload": "/app/overview /app/leave" } })
+  const app = page({ metas: { "session-owner": "owner-a", "page-pool-preload": "/app/overview /app/inbox" } })
   app.window.PagePool.preload.calls.length = 0
 
   app.shown()
 
-  assert.deepEqual(app.window.PagePool.preload.calls, [["/app/overview /app/leave"]])
+  assert.deepEqual(app.window.PagePool.preload.calls, [["/app/overview /app/inbox"]])
 })
 
 test("a page without the list clears it, as when loading ahead is switched off", () => {
@@ -86,7 +86,7 @@ test("before the app knows its scope, a page without the markers tells it nothin
 
 test("a page of the site outside the app's own, such as a desktop page a link opened, tells the app nothing", () => {
   const app = page({ metas: {} })
-  app.window.location = new URL("https://app.example.com/timesheets")
+  app.window.location = new URL("https://app.example.com/hours")
 
   app.load()
 
@@ -107,11 +107,11 @@ test("run as the page starts, before its <meta> tags have been read, the page re
   assert.deepEqual(app.window.PagePool.pageLoaded.calls, [], "nothing to say yet, and not that the pool is off")
   assert.deepEqual(app.window.PagePool.preload.calls, [])
 
-  Object.assign(metas, { "session-owner": "owner-a", "page-pool-enabled": "true", "page-pool-preload": "/app/leave" })
+  Object.assign(metas, { "session-owner": "owner-a", "page-pool-enabled": "true", "page-pool-preload": "/app/inbox" })
   app.load()
 
   assert.deepEqual(app.window.PagePool.pageLoaded.calls, [["owner-a", true, true]])
-  assert.deepEqual(app.window.PagePool.preload.calls, [["/app/leave"]])
+  assert.deepEqual(app.window.PagePool.preload.calls, [["/app/inbox"]])
 })
 
 test("each load in the page is told to the app again, with what the page now says", () => {
@@ -170,7 +170,7 @@ test("a page refreshing in place says it has finished only once the refresh has 
   app.fire("turbo:frame-load", {})
   app.wait(100)
   assert.deepEqual(settledReports(app).slice(before), [false], "a frame landing before Turbo starts the visit doesn't count as finished")
-  app.visit(LEAVE)
+  app.visit(INBOX)
   app.wait(100)
   assert.deepEqual(settledReports(app).slice(before), [false], "not while the refresh is under way")
 
@@ -194,7 +194,7 @@ test("a page safe to refresh in place does so with Turbo once it is a little old
 
   app.shown()
 
-  assert.deepEqual(app.refreshedInPlace(), [[LEAVE, { action: "replace" }]])
+  assert.deepEqual(app.refreshedInPlace(), [[INBOX, { action: "replace" }]])
   assert.equal(app.window.PagePool.refreshingInPlace.calls.length, 1)
 })
 
@@ -204,7 +204,7 @@ test("a refresh in place goes without Turbo's saved copy of the page, so the iOS
 
   app.shown()
 
-  assert.deepEqual(app.window.Turbo.session.view.snapshotCache.evict.calls, [[LEAVE]])
+  assert.deepEqual(app.window.Turbo.session.view.snapshotCache.evict.calls, [[INBOX]])
 })
 
 test("any other page is loaded again by the app, and only once it is older", () => {
@@ -579,7 +579,7 @@ test("Turbo asking for a full reload, as after a deploy, is handed to the app wi
 
   app.window.turboNative.pageInvalidated({ reason: "tracked_element_mismatch" })
 
-  assert.deepEqual(app.window.PagePool.pageInvalidated.calls, [[LEAVE]])
+  assert.deepEqual(app.window.PagePool.pageInvalidated.calls, [[INBOX]])
   assert.deepEqual(hotwire, [], "Hotwire doesn't load its own idea of the page")
 })
 
@@ -588,7 +588,7 @@ test("Hotwire's adapter arriving after this script still gets the hand-off befor
   const app = page()
   app.window.turboNative = { pageInvalidated: () => hotwire.push("reload") }
 
-  app.visit("https://app.example.com/app/roster")
+  app.visit("https://app.example.com/app/calendar")
   app.window.turboNative.pageInvalidated({ reason: "tracked_element_mismatch" })
 
   assert.deepEqual(app.window.PagePool.pageInvalidated.calls.length, 1)
@@ -617,8 +617,8 @@ test("a request to the page's own site is marked, as Turbo gives its address", (
   const app = page()
   app.window.__pagePoolLoadingAhead = true
 
-  assert.deepEqual(app.request(new URL("https://app.example.com/app/frames/unread")), { "X-Page-Pool": "ahead", "X-Page-Pool-Contract": "2" })
-  assert.deepEqual(app.request("/app/frames/unread"), { "X-Page-Pool": "ahead", "X-Page-Pool-Contract": "2" })
+  assert.deepEqual(app.request(new URL("https://app.example.com/app/frames/notices")), { "X-Page-Pool": "ahead", "X-Page-Pool-Contract": "2" })
+  assert.deepEqual(app.request("/app/frames/notices"), { "X-Page-Pool": "ahead", "X-Page-Pool-Contract": "2" })
 })
 
 test("a request to another site isn't marked, so that site isn't asked first whether it takes the marks", () => {
@@ -626,7 +626,7 @@ test("a request to another site isn't marked, so that site isn't asked first whe
   app.window.__pagePoolLoadingAhead = true
 
   assert.deepEqual(app.request(new URL("https://cdn.example.com/widget")), {})
-  assert.deepEqual(app.request("https://other.example.com/app/leave"), {})
+  assert.deepEqual(app.request("https://other.example.com/app/inbox"), {})
 })
 
 test("a reload the app doesn't take is left to Hotwire", () => {
@@ -996,7 +996,7 @@ test("a component keeping its dialog open but not shown doesn't keep the page fr
   assert.equal(busyWith({ options: { shadowDialog: "hidden" } }), 1)
 })
 
-// A chat's message box keeps focus after a message is sent.
+// A messaging page's message box keeps focus after a message is sent.
 const missedWith = (act) => busyWith({
   act: (app) => {
     app.document.documentElement.setAttribute("data-live-updates-missed", "")
@@ -1004,7 +1004,7 @@ const missedWith = (act) => busyWith({
   },
 })
 
-test("a page that missed live updates refreshes with the user's cursor still in an empty field, as a chat's message box after sending", () => {
+test("a page that missed live updates refreshes with the user's cursor still in an empty field, as a messaging page's message box after sending", () => {
   const composer = control()
   assert.equal(missedWith((app) => { app.controls.push(composer); app.document.activeElement = composer }), 1)
 })
@@ -1190,7 +1190,7 @@ test("a ticked box or chosen option keeps the page from refreshing, but is not t
 
 // Each on a fresh page: typing is only reported when it changes, so a second field would add nothing.
 for (const type of ["date", "time", "datetime-local", "month", "week"]) {
-  test(`a ${type} the user picked is typing, as the leave form's dates are`, () => {
+  test(`a ${type} the user picked is typing, as a booking form's dates are`, () => {
     const app = page()
 
     app.edit(control({ type }))
@@ -1233,10 +1233,10 @@ test("a visit to somewhere else while a refresh is on its way ends the refresh",
   const app = page({ metas: MORPH })
   app.later()
   app.shown()
-  app.visit(LEAVE)
+  app.visit(INBOX)
   assert.equal(app.window.PagePool.refreshEnded.calls.length, 0, "the refresh's own visit")
 
-  app.visit(`${LEAVE}?week=2`)
+  app.visit(`${INBOX}?week=2`)
 
   assert.equal(app.window.PagePool.refreshEnded.calls.length, 1)
   assert.equal(app.morph(control()), false, "and its morphs are the page's own again")
@@ -1245,7 +1245,7 @@ test("a visit to somewhere else while a refresh is on its way ends the refresh",
 test("visits with no refresh on its way say nothing", () => {
   const app = page({ metas: MORPH })
 
-  app.visit(`${LEAVE}?week=2`)
+  app.visit(`${INBOX}?week=2`)
 
   assert.equal(app.window.PagePool.refreshEnded.calls.length, 0)
 })

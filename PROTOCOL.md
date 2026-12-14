@@ -47,8 +47,8 @@ The site renders these in the `<head>` of every page in the app's scope. All but
 ```json
 {
   "contract": 2,
-  "scope": "/mobile_app/",
-  "sparePath": "/mobile_app/page_pool/spare",
+  "scope": "/app/",
+  "sparePath": "/app/page_pool/spare",
   "signInPaths": ["/login/token/"],
   "ignoredQueryParams": ["locale"],
   "refreshInPlaceAfterMs": 15000,

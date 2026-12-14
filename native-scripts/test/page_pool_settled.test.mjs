@@ -9,11 +9,11 @@ import { test } from "node:test"
 
 const SCRIPT = readFileSync(new URL("../page-pool.js", import.meta.url), "utf8")
 const ORIGIN = "https://app.example.com"
-const ROSTER = `${ORIGIN}/app/schedules/team/2026-10-27`
+const CALENDAR = `${ORIGIN}/app/schedules/team/2026-10-27`
 
 // A page at [at] with [framesAnswered] frames not yet marked complete, each
 // [busy] as Turbo marks a frame whose request is under way.
-function app({ at = ROSTER, framesAnswered = 0, readyState = "complete", disabled = false, busy = false } = {}) {
+function app({ at = CALENDAR, framesAnswered = 0, readyState = "complete", disabled = false, busy = false } = {}) {
   const listeners = {}
   const clock = { now: 1000 }
   const timers = []
@@ -81,7 +81,7 @@ test("added before the page has been read in, as on iOS, the page doesn't say it
 
 // ------------------------------------------------------------ frames answered
 
-test("a frame answered with nothing to show, as Timesheets' e-signing buttons often are, doesn't stop the page counting as finished", () => {
+test("a frame answered with nothing to show, as a signing button often is, doesn't stop the page counting as finished", () => {
   const page = app({ framesAnswered: 1 })
   page.fire("turbo:before-fetch-response", { target: page.frames[0] })
   page.wait(100)
@@ -123,7 +123,7 @@ test("a visit starting tells the app the page is loading again, and its load tha
   const page = app()
   page.wait(50)
 
-  page.fire("turbo:visit", { detail: { url: `${ORIGIN}/app/leave` } })
+  page.fire("turbo:visit", { detail: { url: `${ORIGIN}/app/inbox` } })
   page.fire("turbo:load", {})
   page.wait(50)
 
@@ -133,7 +133,7 @@ test("a visit starting tells the app the page is loading again, and its load tha
 test("a visit that fails has stopped loading too", () => {
   const page = app()
   page.wait(50)
-  page.fire("turbo:visit", { detail: { url: `${ORIGIN}/app/leave` } })
+  page.fire("turbo:visit", { detail: { url: `${ORIGIN}/app/inbox` } })
 
   page.window.__pagePoolVisitFailed()
   page.wait(50)
