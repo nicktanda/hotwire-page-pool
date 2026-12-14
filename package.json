@@ -17,6 +17,6 @@
     "@hotwired/turbo-rails": ">=8.0"
   },
   "scripts": {
-    "test": "node --test native-scripts/test/"
+    "test": "node --test native-scripts/test/*.test.mjs"
   }
 }

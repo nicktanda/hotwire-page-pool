@@ -34,4 +34,4 @@ jobs:
           node-version: 22
 
       - name: Run page script tests
-        run: node --test native-scripts/test/
+        run: node --test native-scripts/test/*.test.mjs

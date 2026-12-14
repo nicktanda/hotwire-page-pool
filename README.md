@@ -88,7 +88,7 @@ See the `hotwire-page-pool-android` and `hotwire-page-pool-ios` repositories. Ea
 ```sh
 bundle install
 bundle exec rake test        # the gem
-node --test native-scripts/test/   # the page scripts the apps inject
+node --test native-scripts/test/*.test.mjs   # the page scripts the apps inject
 ```
 
 The page scripts in `native-scripts/` are the single source both native packages bundle. Each native package copies a released version and checks in CI that its copy matches.
