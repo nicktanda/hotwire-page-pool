@@ -9,8 +9,8 @@ There are three packages, released together:
 | Package | For | Repository |
 |---|---|---|
 | `hotwire-page-pool` (gem and npm) | your Rails app | this one |
-| `hotwire-page-pool-android` | your Hotwire Native Android app | `hotwire-page-pool-android` |
-| `hotwire-page-pool-ios` | your Hotwire Native iOS app | `hotwire-page-pool-ios` |
+| `hotwire-page-pool-android` | your Hotwire Native Android app | [nicktanda/hotwire-page-pool-android](https://github.com/nicktanda/hotwire-page-pool-android) |
+| `hotwire-page-pool-ios` | your Hotwire Native iOS app | [nicktanda/hotwire-page-pool-ios](https://github.com/nicktanda/hotwire-page-pool-ios) |
 
 All settings live in one file in your Rails app. The native apps have nothing to configure: they read their settings from your pages.
 

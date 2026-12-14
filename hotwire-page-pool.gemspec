@@ -9,7 +9,7 @@ Gem::Specification.new do |spec|
   spec.description = "Keeps pages alive in several web views in a Hotwire Native app, loads pages ahead out of sight, and refreshes kept pages when they're shown again. This gem is the site's side: one config file, the controller and view helpers, the spare page and the page JavaScript."
   spec.authors = ["hotwire-page-pool authors"]
   spec.license = "MIT"
-  spec.homepage = "https://github.com/hotwire-page-pool/hotwire-page-pool"
+  spec.homepage = "https://github.com/nicktanda/hotwire-page-pool"
   spec.required_ruby_version = ">= 3.2"
 
   spec.files = Dir["{app,config,lib}/**/*", "LICENSE", "README.md", "PROTOCOL.md", "CHANGELOG.md"]
