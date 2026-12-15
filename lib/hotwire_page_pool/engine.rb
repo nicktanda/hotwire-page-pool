@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rails/engine"
+require "hotwire_page_pool/request"
 require "hotwire_page_pool/controller"
 require "hotwire_page_pool/helper"
 require "hotwire_page_pool/routes"

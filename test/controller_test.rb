@@ -80,4 +80,25 @@ class ControllerTest < ActionDispatch::IntegrationTest
 
     assert_not_includes response.headers["Vary"].to_s, "X-Page-Pool"
   end
+
+  test "another app that also says page-pool is left to the host, when the config narrows the app" do
+    HotwirePagePool.configure { |config| config.app = ->(controller) { !controller.request.user_agent.to_s.include?("OtherApp") } }
+
+    get "/app/tab", headers: { "User-Agent" => "OtherApp; page-pool: 2" }
+
+    assert_nil meta("session-owner")
+    assert_nil meta("page-pool-config")
+  end
+
+  test "a page that stands in for others says nothing to the pool" do
+    TabsController.class_eval { private def page_pool_stand_in? = true }
+
+    get "/app/tab", headers: app_headers
+
+    assert_response :success
+    assert_includes response.body, '<meta name="page-pool-quiet"'
+    assert_nil meta("session-owner")
+  ensure
+    TabsController.class_eval { remove_method :page_pool_stand_in? }
+  end
 end

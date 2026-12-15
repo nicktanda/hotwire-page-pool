@@ -6,11 +6,5 @@ module HotwirePagePool
     include HotwirePagePool::Controller unless include?(HotwirePagePool::Controller)
 
     def show; end
-
-    private
-
-    def page_pool_spare?
-      true
-    end
   end
 end

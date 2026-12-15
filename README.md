@@ -51,12 +51,18 @@ Stimulus.register("frame-morph", FrameMorphController)
 
 Put them in the page's `<head>`, for example with `content_for :head`.
 
+### The `page_pool` object
+
+Controllers and views get `page_pool`, which answers for the current request: `page_pool.app?` (an app with the pool), `page_pool.enabled?`, `page_pool.loaded_ahead?`, `page_pool.spare?`, `page_pool.out_of_sight?`, `page_pool.session_owner` and `page_pool.preload_paths`. A page that stands in for others, such as a service worker's offline page, defines `page_pool_stand_in?` in its controller to return true.
+
+If another app also sends `page-pool` to your site, narrow the gem to yours with `config.app`.
+
 ### Pages loaded out of sight
 
 The app loads the spare page and pages ahead without anyone looking. These requests carry `X-Page-Pool: ahead`. For them, the gem leaves the session and any waiting notice alone, and adds `Vary: X-Page-Pool`. Your own code should skip anything that means "someone looked at this":
 
 ```ruby
-before_action :mark_notifications_read, unless: :page_pool_out_of_sight?
+before_action :mark_notifications_read, unless: -> { page_pool.out_of_sight? }
 ```
 
 Wrap scripts that should only start once the page is seen:

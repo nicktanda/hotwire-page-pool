@@ -1,14 +1,17 @@
 # frozen_string_literal: true
 
 HotwirePagePool.configure do |config|
+  # Which requests come from your app with the pool. Narrow it when another app sends page-pool too.
+  config.app = ->(_controller) { true }
+
   # Whether the pool is on for this request. Use it for a feature flag or a gradual rollout.
-  config.enabled = ->(controller) { true }
+  config.enabled = ->(_controller) { true }
 
   # Whose session the page shows. The app lets go of pages from another owner, as after signing out.
-  config.session_owner = ->(controller) { "" }
+  config.session_owner = ->(_controller) { "" }
 
   # Pages the app may load ahead while quiet, such as your tabs. Each must be safe to load unseen.
-  config.preload_paths = ->(controller) { [] }
+  config.preload_paths = ->(_controller) { [] }
 
   # Pages under this path belong to the app.
   config.scope = "<%= scope %>"

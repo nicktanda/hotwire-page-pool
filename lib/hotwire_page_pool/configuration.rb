@@ -2,7 +2,8 @@
 
 module HotwirePagePool
   class Configuration
-    attr_accessor :enabled,
+    attr_accessor :app,
+      :enabled,
       :session_owner,
       :preload_paths,
       :scope,
@@ -18,6 +19,7 @@ module HotwirePagePool
       :remember_contract_in_session
 
     def initialize
+      @app = ->(_controller) { true }
       @enabled = ->(_controller) { true }
       @session_owner = ->(_controller) { "" }
       @preload_paths = ->(_controller) { [] }

@@ -4,16 +4,16 @@ module HotwirePagePool
   # Renders the meta tags that switch the page pool on, set it up, and mark a page.
   module Helper
     def page_pool_tags
-      return tag.meta(name: "page-pool-quiet", content: "") if page_pool_stand_in?
-      return "".html_safe unless page_pool_app?
+      return "".html_safe unless page_pool.app?
+      return tag.meta(name: "page-pool-quiet", content: "") if page_pool.stand_in?
 
       tags = [
-        tag.meta(name: "session-owner", content: page_pool_session_owner),
+        tag.meta(name: "session-owner", content: page_pool.session_owner),
         tag.meta(name: "page-pool-config", content: page_pool_config.to_json),
       ]
-      tags << tag.meta(name: "page-pool-enabled", content: "true") if page_pool_enabled?
-      tags << tag.meta(name: "page-pool-preload", content: page_pool_preload_paths.join(" ")) if page_pool_preload_paths.any?
-      tags << page_pool_skip_tag if page_pool_spare?
+      tags << tag.meta(name: "page-pool-enabled", content: "true") if page_pool.enabled?
+      tags << tag.meta(name: "page-pool-preload", content: page_pool.preload_paths.join(" ")) if page_pool.preload_paths.any?
+      tags << page_pool_skip_tag if page_pool.spare?
       safe_join(tags, "\n")
     end
 
@@ -30,7 +30,7 @@ module HotwirePagePool
     end
 
     def page_pool_start_when_shown(&block)
-      return capture(&block) unless page_pool_loaded_ahead?
+      return capture(&block) unless page_pool.loaded_ahead?
 
       tag.template(capture(&block), data: { page_pool_start_when_shown: "" })
     end
