@@ -10,7 +10,12 @@
     "./native-scripts/page-pool.js": "./native-scripts/page-pool.js",
     "./native-scripts/page-pool-navigation.js": "./native-scripts/page-pool-navigation.js"
   },
-  "files": ["app/javascript/hotwire_page_pool", "native-scripts/*.js", "PROTOCOL.md", "LICENSE"],
+  "files": [
+    "app/javascript/hotwire_page_pool/*.js",
+    "native-scripts/*.js",
+    "PROTOCOL.md",
+    "LICENSE"
+  ],
   "peerDependencies": {
     "@hotwired/stimulus": ">=3.2",
     "@hotwired/turbo": ">=8.0",
