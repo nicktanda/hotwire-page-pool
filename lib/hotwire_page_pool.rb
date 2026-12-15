@@ -12,6 +12,8 @@ module HotwirePagePool
   CONTRACT_SESSION_KEY = :hotwire_page_pool_contract
 
   class << self
+    attr_accessor :spare_path
+
     def config
       @config ||= Configuration.new
     end

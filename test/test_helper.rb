@@ -21,7 +21,7 @@ end
 DummyApp.initialize!
 
 DummyApp.routes.draw do
-  scope "app" do
+  scope "app", as: :pages do
     hotwire_page_pool
     get "tab", to: "tabs#show"
     post "tab", to: "tabs#create"

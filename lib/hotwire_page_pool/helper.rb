@@ -38,7 +38,7 @@ module HotwirePagePool
     private
 
     def page_pool_config
-      HotwirePagePool.config.for_app(spare_path: respond_to?(:page_pool_spare_path) ? page_pool_spare_path : nil)
+      HotwirePagePool.config.for_app(spare_path: HotwirePagePool.spare_path)
     end
   end
 end

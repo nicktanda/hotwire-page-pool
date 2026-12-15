@@ -14,7 +14,7 @@ HotwirePagePool.configure do |config|
   config.scope = "<%= scope %>"
 
   # The controller the spare page inherits from, for its layout and authentication.
-  config.spare_parent_controller = "ApplicationController"
+  config.spare_parent_controller = "<%= controller %>"
 
   # Paths that sign a person in. The app lets every page go before following one.
   config.sign_in_paths = []

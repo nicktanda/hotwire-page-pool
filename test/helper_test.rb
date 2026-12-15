@@ -20,7 +20,7 @@ class HelperTest < ActionDispatch::IntegrationTest
 
     assert_equal 2, settings["contract"]
     assert_equal "/app/", settings["scope"]
-    assert_equal "/app/page_pool/spare", settings["sparePath"]
+    assert_equal "/app/page_pool/spare", settings["sparePath"], "found inside a named scope"
     assert_equal ["/login/token/"], settings["signInPaths"]
     assert_equal ["locale"], settings["ignoredQueryParams"]
     assert_equal 20_000, settings["refreshInPlaceAfterMs"]
