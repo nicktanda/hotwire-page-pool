@@ -71,6 +71,19 @@ When your layout has `<%= csp_meta_tag %>`, only held scripts carrying the page'
 
 In JavaScript, check `pagePoolOn()`, `isOutOfSight()` and `loadingAhead()` before acting on `connect`, and wait with `onShownAgain(callback)`. A plain `fetch` made by a page loading ahead must add the `X-Page-Pool: ahead` header itself.
 
+### Frames reloading behind a refresh
+
+When a kept page refreshes itself in place, Turbo morphs the fresh page in and then reloads each frame marked `refresh="morph"`, and `frame-morph` reloads the frames it kept. Those frames are marked `data-refreshing` until they have drawn, so they keep showing what they had. Leave them out of any busy or loading style, or the page flickers to its skeletons each time it refreshes:
+
+```css
+turbo-frame[busy]:not([data-refreshing]) { opacity: 0.6; }
+```
+
+```erb
+<%= turbo_frame_tag "messages", src: messages_path, refresh: "morph",
+      class: "[&[aria-busy=true]:not([data-refreshing])_.skeleton]:block" do %>
+```
+
 ### Telling other pages something changed
 
 Kept pages refresh when they come back on screen if they've been away a while. To refresh them sooner after a change they show, call `pagePoolChanged()`. After a change to how every page looks, such as dark mode, call `pagePoolLookChanged()`, but only when the setting actually changed.

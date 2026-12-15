@@ -39,6 +39,7 @@ export default class extends Controller {
 
     event.preventDefault()
     this.loadingSinceMorphStarted.add(frame)
+    frame.dataset.refreshing = ""
     frame.reload()
   }
 
