@@ -23,7 +23,7 @@ module HotwirePagePool
           return
         end
 
-        class_line = /^(\s*)class #{controller.demodulize}\b.*\n/
+        class_line = /^(\s*)class (?:\w+::)*#{controller.demodulize}\b.*\n/
         indent = File.read(File.join(destination_root, file))[class_line, 1].to_s
         inject_into_file file, "#{indent}  include HotwirePagePool::Controller\n", after: class_line
       end

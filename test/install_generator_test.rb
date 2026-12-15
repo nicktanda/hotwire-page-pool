@@ -15,6 +15,7 @@ class InstallGeneratorTest < Rails::Generators::TestCase
     mkdir_p File.join(destination_root, "config")
     File.write(File.join(destination_root, "app/controllers/application_controller.rb"), "class ApplicationController < ActionController::Base\nend\n")
     File.write(File.join(destination_root, "app/controllers/pool/base_controller.rb"), "module Pool\n  class BaseController < ActionController::Base\n  end\nend\n")
+    File.write(File.join(destination_root, "app/controllers/pool/compact_controller.rb"), "class Pool::CompactController < ActionController::Base\nend\n")
     File.write(File.join(destination_root, "app/views/layouts/application.html.erb"), "<html>\n  <head>\n  </head>\n</html>\n")
     File.write(File.join(destination_root, "config/routes.rb"), "Rails.application.routes.draw do\nend\n")
   end
@@ -36,5 +37,11 @@ class InstallGeneratorTest < Rails::Generators::TestCase
     assert_file "app/controllers/application_controller.rb" do |content|
       assert_no_match(/HotwirePagePool/, content)
     end
+  end
+
+  test "finds a controller declared with its namespace on one line" do
+    run_generator ["--controller=Pool::CompactController"]
+
+    assert_file "app/controllers/pool/compact_controller.rb", /class Pool::CompactController < ActionController::Base\n  include HotwirePagePool::Controller/
   end
 end
