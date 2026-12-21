@@ -38,7 +38,7 @@ jobs:
 
       - name: Check every page JS file is in the package
         run: |
-          packed="$(npx -y yarn@4 pack --dry-run)"
+          packed="$(corepack yarn@4 pack --dry-run)"
           for file in app/javascript/hotwire_page_pool/*.js native-scripts/*.js; do
             echo "$packed" | grep -q "$file" || { echo "$file is missing from the package" >&2; exit 1; }
           done
