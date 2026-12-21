@@ -24,6 +24,8 @@ DummyApp.routes.draw do
   scope "app", as: :pages do
     hotwire_page_pool
     get "tab", to: "tabs#show"
+    post "sign_in", to: "tabs#sign_in"
+    post "sign_out", to: "tabs#sign_out"
     post "tab", to: "tabs#create"
   end
 end
@@ -42,6 +44,17 @@ class TabsController < ApplicationController
 
   def create
     redirect_to "/app/tab", notice: "Saved"
+  end
+
+  def sign_in
+    reset_session
+    session[:user_id] = params[:user_id]
+    head :ok
+  end
+
+  def sign_out
+    reset_session
+    head :ok
   end
 end
 

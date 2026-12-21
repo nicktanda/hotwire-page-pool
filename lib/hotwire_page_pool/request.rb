@@ -28,7 +28,9 @@ module HotwirePagePool
     end
 
     def session_owner
-      config.session_owner.call(@controller).to_s
+      return config.session_owner.call(@controller).to_s if config.session_owner
+
+      session_fingerprint
     end
 
     def preload_paths
@@ -58,6 +60,13 @@ module HotwirePagePool
     end
 
     private
+
+    def session_fingerprint
+      id = session.id.to_s
+      return "" if id.empty?
+
+      OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, id)[0, 32]
+    end
 
     def request = @controller.request
 

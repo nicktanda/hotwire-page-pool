@@ -13,7 +13,7 @@ module HotwirePagePool
     def initialize
       @app = ->(_controller) { true }
       @enabled = ->(_controller) { true }
-      @session_owner = ->(_controller) { "" }
+      @session_owner = nil
       @preload_paths = ->(_controller) { [] }
       @scope = "/"
       @spare_parent_controller = "ApplicationController"

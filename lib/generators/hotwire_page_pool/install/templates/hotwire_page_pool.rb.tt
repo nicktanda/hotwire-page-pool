@@ -4,9 +4,6 @@ HotwirePagePool.configure do |config|
   # Pages under this path belong to the app.
   config.scope = "<%= scope %>"
 
-  # Whose session the page shows, such as the signed-in user's id. The app lets go of pages from another session.
-  config.session_owner = ->(_controller) { "" }
-
   # Whether the pool is on for this request. Use it for a feature flag or a gradual rollout.
   config.enabled = ->(_controller) { true }
 <% unless controller == "ApplicationController" -%>

@@ -34,18 +34,18 @@ The generator:
 
 ### Configuration
 
-The generated `config/initializers/hotwire_page_pool.rb` has the three settings most apps need:
+The generated `config/initializers/hotwire_page_pool.rb` has the two settings most apps need:
 
 | Setting | What it is |
 |---|---|
 | `scope` | The path your app's pages live under. |
-| `session_owner` | Whose session a page shows, such as the signed-in user's id. The app lets go of pages from another session, as after signing out. |
 | `enabled` | Whether the pool is on for a request, for a feature flag or a gradual rollout. |
 
 Add any of these when you need them:
 
 | Setting | What it is |
 |---|---|
+| `session_owner` | Whose session a page shows. By default a fingerprint of the Rails session, so signing in or out, which starts a new session, lets go of the old session's pages. Set it when someone can change who they are without a new session, such as by impersonating another user. |
 | `preload_paths` | Pages the app loads ahead while it's quiet, such as your tabs. Each must be safe to load unseen. |
 | `spare_parent_controller` | The controller the spare page inherits from, for its layout and sign-in. Defaults to `ApplicationController`. |
 | `sign_in_paths` | Paths that sign a person in. The app lets every page go before following one, and never logs one. |

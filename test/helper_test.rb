@@ -48,4 +48,30 @@ class HelperTest < ActionDispatch::IntegrationTest
 
     assert_nil meta("page-pool-preload")
   end
+
+
+  test "without a session owner set, each session gets its own owner, which signing in or out changes" do
+    post "/app/sign_in", params: { user_id: 1 }
+    get "/app/tab", headers: app_headers
+    first = meta("session-owner")
+    get "/app/tab", headers: app_headers
+    assert_equal first, meta("session-owner"), "the same session keeps its owner"
+
+    post "/app/sign_in", params: { user_id: 2 }
+    get "/app/tab", headers: app_headers
+    assert_not_equal first, meta("session-owner"), "signing in as someone else"
+
+    second = meta("session-owner")
+    post "/app/sign_out"
+    get "/app/tab", headers: app_headers
+    assert_not_equal second, meta("session-owner"), "signing out"
+  end
+
+  test "the session owner never shows the session's id" do
+    post "/app/sign_in", params: { user_id: 1 }
+    get "/app/tab", headers: app_headers
+
+    assert_not_includes meta("session-owner"), session.id.to_s
+    assert_match(/\A\h{32}\z/, meta("session-owner"))
+  end
 end
