@@ -32,6 +32,28 @@ The generator:
 - adds `hotwire_page_pool` to your routes, which serves the spare page
 - adds `<%= page_pool_tags %>` to your layout's `<head>`
 
+### Configuration
+
+The generated `config/initializers/hotwire_page_pool.rb` has the three settings most apps need:
+
+| Setting | What it is |
+|---|---|
+| `scope` | The path your app's pages live under. |
+| `session_owner` | Whose session a page shows, such as the signed-in user's id. The app lets go of pages from another session, as after signing out. |
+| `enabled` | Whether the pool is on for a request, for a feature flag or a gradual rollout. |
+
+Add any of these when you need them:
+
+| Setting | What it is |
+|---|---|
+| `preload_paths` | Pages the app loads ahead while it's quiet, such as your tabs. Each must be safe to load unseen. |
+| `spare_parent_controller` | The controller the spare page inherits from, for its layout and sign-in. Defaults to `ApplicationController`. |
+| `sign_in_paths` | Paths that sign a person in. The app lets every page go before following one, and never logs one. |
+| `ignored_query_params` | Query parameters that don't make two addresses different pages. |
+| `app` | Which requests come from your app, when another app also sends `page-pool` to your site. |
+
+Everything else is built in: kept pages refresh in place after 15 seconds away (reload after 30), hidden pages rest their live updates after 30 seconds, and pages loaded out of sight leave the session alone.
+
 Then start the page JavaScript, and register the `frame-morph` controller on your `<body>`:
 
 ```js

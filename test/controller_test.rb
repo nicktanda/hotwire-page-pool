@@ -22,10 +22,8 @@ class ControllerTest < ActionDispatch::IntegrationTest
     assert_nil meta("session-owner")
   end
 
-  test "an app below the minimum contract gets none of the pool's tags" do
-    HotwirePagePool.configure { |config| config.minimum_contract = 3 }
-
-    get "/app/tab", headers: app_headers
+  test "an app below the gem's contract gets none of the pool's tags" do
+    get "/app/tab", headers: { "User-Agent" => "Hotwire Native Android; page-pool: 1" }
 
     assert_nil meta("session-owner")
   end
@@ -73,13 +71,6 @@ class ControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.headers["Vary"].to_s.split(", "), "X-Page-Pool"
   end
 
-  test "the Vary header can be switched off" do
-    HotwirePagePool.configure { |config| config.vary_header = false }
-
-    get "/app/tab", headers: app_headers
-
-    assert_not_includes response.headers["Vary"].to_s, "X-Page-Pool"
-  end
 
   test "another app that also says page-pool is left to the host, when the config narrows the app" do
     HotwirePagePool.configure { |config| config.app = ->(controller) { !controller.request.user_agent.to_s.include?("OtherApp") } }

@@ -11,11 +11,7 @@ module HotwirePagePool
     def contract
       @contract ||= begin
         from_request = contract_from_request
-        if from_request.zero? && config.remember_contract_in_session
-          session[CONTRACT_SESSION_KEY].to_i
-        else
-          from_request
-        end
+        from_request.zero? ? session[CONTRACT_SESSION_KEY].to_i : from_request
       end
     end
 
@@ -24,7 +20,7 @@ module HotwirePagePool
     end
 
     def app?
-      contract >= config.minimum_contract && config.app.call(@controller) == true
+      contract >= CONTRACT && config.app.call(@controller) == true
     end
 
     def enabled?

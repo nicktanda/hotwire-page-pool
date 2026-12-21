@@ -23,7 +23,10 @@ class InstallGeneratorTest < Rails::Generators::TestCase
   test "sets an app up with the pool in ApplicationController" do
     run_generator ["--scope=/app"]
 
-    assert_file "config/initializers/hotwire_page_pool.rb", /config.scope = "\/app"/, /spare_parent_controller = "ApplicationController"/
+    assert_file "config/initializers/hotwire_page_pool.rb", /config.scope = "\/app"/
+    assert_file "config/initializers/hotwire_page_pool.rb" do |content|
+      assert_no_match(/spare_parent_controller/, content)
+    end
     assert_file "app/controllers/application_controller.rb", /include HotwirePagePool::Controller/
     assert_file "app/views/layouts/application.html.erb", /<%= page_pool_tags %>\n  <\/head>/
     assert_file "config/routes.rb", /hotwire_page_pool/

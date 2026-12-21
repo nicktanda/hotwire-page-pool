@@ -12,7 +12,6 @@ class HelperTest < ActionDispatch::IntegrationTest
       config.scope = "app"
       config.sign_in_paths = ["/login/token/"]
       config.ignored_query_params = ["locale"]
-      config.refresh_in_place_after = 20
     end
 
     get "/app/tab", headers: app_headers
@@ -23,7 +22,7 @@ class HelperTest < ActionDispatch::IntegrationTest
     assert_equal "/app/page_pool/spare", settings["sparePath"], "found inside a named scope"
     assert_equal ["/login/token/"], settings["signInPaths"]
     assert_equal ["locale"], settings["ignoredQueryParams"]
-    assert_equal 20_000, settings["refreshInPlaceAfterMs"]
+    assert_equal 15_000, settings["refreshInPlaceAfterMs"]
     assert_equal 30_000, settings["reloadAfterMs"]
   end
 

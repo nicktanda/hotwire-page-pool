@@ -20,8 +20,6 @@ module HotwirePagePool
     private
 
     def remember_hotwire_page_pool_contract
-      return unless HotwirePagePool.config.remember_contract_in_session
-
       from_request = page_pool.contract_from_request
       return if from_request.zero? || session[CONTRACT_SESSION_KEY] == from_request
       return if page_pool.out_of_sight?
@@ -30,7 +28,7 @@ module HotwirePagePool
     end
 
     def leave_session_alone_out_of_sight_for_hotwire_page_pool
-      return unless HotwirePagePool.config.leave_session_untouched_out_of_sight && page_pool.app? && page_pool.out_of_sight?
+      return unless page_pool.app? && page_pool.out_of_sight?
       return unless request.get? || request.head?
 
       if protect_against_forgery? && session[:_csrf_token].blank?
@@ -42,7 +40,7 @@ module HotwirePagePool
     end
 
     def vary_by_hotwire_page_pool_header
-      return unless HotwirePagePool.config.vary_header && request.format.html?
+      return unless request.format.html?
 
       vary = response.headers["Vary"].to_s.split(",").map(&:strip).reject(&:empty?)
       response.headers["Vary"] = (vary | [HEADER]).join(", ")
