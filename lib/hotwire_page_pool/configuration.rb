@@ -8,8 +8,7 @@ module HotwirePagePool
       :preload_paths,
       :scope,
       :spare_parent_controller,
-      :sign_in_paths,
-      :ignored_query_params
+      :sign_in_paths
 
     def initialize
       @app = ->(_controller) { true }
@@ -19,7 +18,6 @@ module HotwirePagePool
       @scope = "/"
       @spare_parent_controller = "ApplicationController"
       @sign_in_paths = []
-      @ignored_query_params = []
     end
 
     def for_app(spare_path:)
@@ -28,7 +26,6 @@ module HotwirePagePool
         scope: normalised_scope,
         sparePath: spare_path,
         signInPaths: Array(sign_in_paths),
-        ignoredQueryParams: Array(ignored_query_params),
         refreshInPlaceAfterMs: REFRESH_IN_PLACE_AFTER_MS,
         reloadAfterMs: RELOAD_AFTER_MS,
         restLiveUpdatesAfterMs: REST_LIVE_UPDATES_AFTER_MS,

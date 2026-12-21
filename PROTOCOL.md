@@ -50,7 +50,6 @@ The site renders these in the `<head>` of every page in the app's scope. All but
   "scope": "/app/",
   "sparePath": "/app/page_pool/spare",
   "signInPaths": ["/login/token/"],
-  "ignoredQueryParams": ["locale"],
   "refreshInPlaceAfterMs": 15000,
   "reloadAfterMs": 30000,
   "restLiveUpdatesAfterMs": 30000
@@ -62,7 +61,6 @@ The site renders these in the `<head>` of every page in the app's scope. All but
 | `scope` | Pages under this path belong to the app. A page under it that Turbo loaded without `session-owner` came from a site without the pool (as after a rollback), and switches the pool off. |
 | `sparePath` | An empty page the app keeps a web view started on, so a new page is a visit in a running web view. |
 | `signInPaths` | Paths that sign a person in. The app lets every page go before following one, and never logs one in full. |
-| `ignoredQueryParams` | Query parameters that don't make two addresses different pages. |
 | `refreshInPlaceAfterMs` | How long a page marked `page-pool-refresh=morph` may be away before it refreshes in place when shown. |
 | `reloadAfterMs` | How long any other page may be away before it reloads when shown. |
 | `restLiveUpdatesAfterMs` | How long a hidden page keeps its live connection. Read by the site's own page JS, not the app. |

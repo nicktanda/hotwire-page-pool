@@ -49,7 +49,6 @@ Add any of these when you need them:
 | `preload_paths` | Pages the app loads ahead while it's quiet, such as your tabs. Each must be safe to load unseen. |
 | `spare_parent_controller` | The controller the spare page inherits from, for its layout and sign-in. Defaults to `ApplicationController`. |
 | `sign_in_paths` | Paths that sign a person in. The app lets every page go before following one, and never logs one. |
-| `ignored_query_params` | Query parameters that don't make two addresses different pages. |
 | `app` | Which requests come from your app, when another app also sends `page-pool` to your site. |
 
 Everything else is built in: kept pages refresh in place after 15 seconds away (reload after 30), hidden pages rest their live updates after 30 seconds, and pages loaded out of sight leave the session alone.
